@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { InputForm } from "./ui/Inputfield";
 import { chainsToTSender, tsenderAbi, erc20Abi } from "@/constant";
 import {
@@ -21,6 +21,11 @@ const Salarypage = () => {
   const account = useAccount();
   const total: number = useMemo(() => calculateTotal(amounts), [amounts]);
   const { data: hash, isPending, writeContractAsync } = useWriteContract();
+const allAmount = amounts
+  .split(/[,\n]+/)
+  .map((amt) => Number(amt.trim()))
+  .filter((amt) => !isNaN(amt))
+  .reduce((sum, amt) => sum + amt, 0);
 
   async function getApprovedAmount(
     tSenderAddress: string | null,
@@ -75,6 +80,16 @@ const Salarypage = () => {
     }
     console.log(ApprovedAmount);
   }
+
+//   useEffect(() => {
+//   const savedToken = localStorage.getItem("tokenadd");
+//   const savedRecipients = localStorage.getItem("recipients");
+//   const savedAmounts = localStorage.getItem("amounts");
+
+//   if (savedToken) setTokenAdd(savedToken);
+//   if (savedRecipients) setRecipients(savedRecipients);
+//   if (savedAmounts) setAmounts(savedAmounts);
+// }, []);
   return (
     <section className="flex items-center justify-center mt-[3%]">
       <main className="w-full md:max-w-[700px] space-y-5 border-[#FFFFFF1A] border-2 rounded-2xl p-5">
@@ -100,12 +115,23 @@ const Salarypage = () => {
           onChange={(e) => setAmounts(e.target.value)}
           large={true}
         />
+        <div className="border-[#FFFFFF1A] border-2 rounded-2xl p-5">
+          <h1 className="text-lg font-bold mb-5">
+            Transaction Details
+          </h1>
+          <div className="flex items-center justify-between">
+            <span>Amounts:</span>
+            <span>{allAmount}</span>
+          </div>
+        </div>
+        {/* <span>
+          {allAmount}
+        </span> */}
         <button
           onClick={Sendtransact}
           className="bg-[#0D7534] p-3 rounded-2xl hover:bg-[#17D45C] hover:text-white w-full text-center font-medium cursor-pointer text-xl"
         >
-          {" "}
-          Send tokens{" "}
+         {isPending ? "confirming token" : "send token"}
         </button>
       </main>
     </section>
